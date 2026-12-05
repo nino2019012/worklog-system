@@ -1,4 +1,4 @@
-from app.models import models
+from app import models
 from app.database import engine
 
 from sqlmodel import SQLModel
