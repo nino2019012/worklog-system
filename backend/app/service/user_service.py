@@ -2,8 +2,14 @@ from app.schemas.user import UserCreate
 from app import models
 from app.core.security import get_password_hash
 
-from sqlmodel import Session
+from sqlmodel import Session, select
 
+def get_db_user(session: Session, phone_number: str):
+    statement = select(models.User).where(models.User.phone_number == phone_number)
+    return session.exec(statement).first()
+
+def get_db_user_by_id(session: Session, user_id: int):
+    return session.get(models.User, user_id)
 
 def create_user(user: UserCreate, session: Session):
     hashed_password = get_password_hash(user.password)

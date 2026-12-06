@@ -1,7 +1,9 @@
 from app.schemas.user import UserCreate, UserPublic
-from app.dependencies import SessionDep
+from app.dependencies import SessionDep, get_current_active_user
 from app.service.user_service import create_user
+from app import models
 
+from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
@@ -15,10 +17,8 @@ router = APIRouter(
 def signup(user: UserCreate, session: SessionDep):
     return create_user(user=user, session=session)
 
-@router.get("/")
-async def read_all_users():
-    return get_db_all_users
-
-@router.get("/{user_id}")
-async def read_user(user_id: int):
-    return get_db_user
+@router.get("/me", response_model=UserPublic)
+def read_users_me(
+    current_user: Annotated[models.User, Depends(get_current_active_user)]
+):
+    return current_user
