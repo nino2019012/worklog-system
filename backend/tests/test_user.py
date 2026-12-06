@@ -1,6 +1,10 @@
 from fastapi.testclient import TestClient
+from app import models
+from app.core.security import verify_password
 
-def test_signup(client: TestClient):
+from sqlmodel import Session, select
+
+def test_signup(client: TestClient, session: Session):
     print("client:", client)
     response = client.post(
         "/users/",
@@ -21,4 +25,12 @@ def test_signup(client: TestClient):
     assert "password" not in data
     assert "hashed_password" not in data
 
-    assert isinstance(data, dict)
+    #db
+    statement = select(models.User).where(
+        models.User.phone_number == "01012345678"
+    )
+    db_user = session.exec(statement).one()
+
+    assert db_user.hashed_password != "1234"
+    assert verify_password("1234", db_user.hashed_password)
+    assert not verify_password("wrong_password", db_user.hashed_password)

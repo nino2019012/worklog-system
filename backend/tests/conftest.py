@@ -20,7 +20,7 @@ TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 if TEST_DATABASE_URL is None:
     raise ValueError("TEST_DATABASE_URL이 설정되지 않았습니다.")
 
-test_engine = create_engine(TEST_DATABASE_URL, echo=True)
+test_engine = create_engine(TEST_DATABASE_URL, echo=False)
 
 # FastAPI TextClient
 @pytest.fixture(name="session")
